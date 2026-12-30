@@ -16,3 +16,6 @@ export const BANK_ACCOUNT = {
   number: "5367202288",
   bank: "Moniepoint",
 } as const;
+
+/** The customer site. The admin screens also run on admin.wakaman.xyz, so links out of them need the full address. */
+export const SITE_ORIGIN = "https://www.wakaman.xyz";

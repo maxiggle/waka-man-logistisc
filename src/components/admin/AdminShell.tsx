@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
+import { SITE_ORIGIN } from "@/lib/business";
 import { hasAdminAccess } from "@/lib/roles";
 
 // Icon paths (Heroicons outline, 24x24 viewBox) kept out of JSX loops so they
@@ -152,21 +153,21 @@ export default function AdminShell({ children, search, onSearchChange, searchPla
               </Link>
             );
           })}
-          <Link href="/" className={`${LINK_BASE} text-white/60 hover:text-white hover:bg-white/5`}>
+          <a href={SITE_ORIGIN} className={`${LINK_BASE} text-white/60 hover:text-white hover:bg-white/5`}>
             <Icon path={ICONS.exit} className="h-4 w-4" />
             Exit
-          </Link>
+          </a>
         </nav>
 
         <div className="mt-auto rounded-2xl bg-gradient-to-br from-primary to-primary-soft p-4">
           <p className="text-sm font-bold">Grow the fleet</p>
           <p className="mt-1 text-xs text-white/70">Invite riders to register and expand coverage.</p>
-          <Link
-            href="/register?as=rider"
+          <a
+            href={`${SITE_ORIGIN}/register?as=rider`}
             className="mt-3 inline-block rounded-lg bg-white text-primary text-xs font-bold px-3 py-2 hover:bg-white/90 transition-colors cursor-pointer"
           >
             Rider sign-up link
-          </Link>
+          </a>
         </div>
       </aside>
 
@@ -222,9 +223,9 @@ export default function AdminShell({ children, search, onSearchChange, searchPla
                 {!!n.badge && ` (${n.badge})`}
               </Link>
             ))}
-            <Link href="/" className="font-semibold text-white/60 hover:text-white transition-colors cursor-pointer">
+            <a href={SITE_ORIGIN} className="font-semibold text-white/60 hover:text-white transition-colors cursor-pointer">
               Exit
-            </Link>
+            </a>
           </div>
         </header>
 

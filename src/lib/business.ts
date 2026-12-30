@@ -19,3 +19,10 @@ export const BANK_ACCOUNT = {
 
 /** The customer site. The admin screens also run on admin.wakaman.xyz, so links out of them need the full address. */
 export const SITE_ORIGIN = "https://www.wakaman.xyz";
+
+/** Where riders sign up and work. The mobile app loads this address (capacitor.config.ts). */
+export const DRIVER_ORIGIN = "https://driver.wakaman.xyz";
+
+export function isDriverAddress(hostname: string): boolean {
+  return hostname === "driver.wakaman.xyz" || hostname === "driver.localhost";
+}

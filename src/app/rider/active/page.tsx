@@ -16,6 +16,7 @@ import { acceptDeliveryOffer, rejectDeliveryOffer } from "@/lib/deliveryOffers";
 import type { DeliveryItem, DeliveryStatus } from "@/lib/schemas";
 import { formatQuote } from "@/lib/money";
 import { requestAppAccess } from "@/lib/riderAccess";
+import { SITE_ORIGIN } from "@/lib/business";
 
 /** Label passed to the native tracker while browsing for jobs (no delivery yet). */
 const IDLE_TRACKING_LABEL = "idle-availability";
@@ -33,9 +34,51 @@ type DeliveryOffer = {
   offerExpiresAt: number;
 };
 
+type Place = DeliveryItem["pickup"] | undefined;
+
+/**
+ * Google Maps directions to a stop. Prefers the coordinates, which carry the
+ * customer's own pin adjustment, over the written address. On a phone this
+ * opens the Maps app.
+ */
+function directionsUrl(place: Place): string | null {
+  if (!place) return null;
+  const { address, lat, lng } = typeof place === "string" ? { address: place, lat: undefined, lng: undefined } : place;
+  const destination = Number.isFinite(lat) && Number.isFinite(lng) ? `${lat},${lng}` : address;
+  if (!destination) return null;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+}
+
+function Stop({ label, place, current }: { label: string; place: Place; current: boolean }) {
+  const url = directionsUrl(place);
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">{label}</p>
+        <p className="mt-0.5 text-sm font-semibold text-ink/80 break-words">
+          {(typeof place === "string" ? place : place?.address) || "Address not available"}
+        </p>
+      </div>
+      {url && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Navigate to ${label.toLowerCase()}`}
+          className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+            current ? "bg-accent text-ink hover:bg-accent-soft" : "border border-ink/15 text-ink/70 hover:bg-surface"
+          }`}
+        >
+          Navigate
+        </a>
+      )}
+    </div>
+  );
+}
+
 function RiderActive() {
   const router = useRouter();
-  const { user, userProfile, loading: authLoading } = useAuth();
+  const { user, userProfile, loading: authLoading, signOut } = useAuth();
 
   const [mode, setMode] = useState<Mode>(() => (isFirebaseConfigured ? "checking" : "offline"));
   // Mirrors the `mode` initializer above: without Firebase configured, the
@@ -48,6 +91,7 @@ function RiderActive() {
   const [deliveryId, setDeliveryId] = useState<string | null>(null);
   const [deliveryStatus, setDeliveryStatus] = useState<DeliveryStatus | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<DeliveryItem["paymentStatus"]>(undefined);
+  const [stops, setStops] = useState<{ pickup: Place; dropoff: Place }>({ pickup: undefined, dropoff: undefined });
   const [trackingStatus, setTrackingStatus] = useState<"idle" | "starting" | "tracking" | "denied">("idle");
   const [lastFix, setLastFix] = useState<RiderPosition | null>(null);
   const [lastPublishedAt, setLastPublishedAt] = useState<number | null>(null);
@@ -169,6 +213,7 @@ function RiderActive() {
           setDeliveryId(snap.docs[0].id);
           setDeliveryStatus((data.status as DeliveryStatus) ?? null);
           setPaymentStatus(data.paymentStatus as DeliveryItem["paymentStatus"]);
+          setStops({ pickup: data.pickup as Place, dropoff: data.dropoff as Place });
           setMode("assigned");
         } else {
           setDeliveryId((prev) => (prev ? null : prev));
@@ -544,9 +589,17 @@ function RiderActive() {
       <main className="min-h-screen bg-surface-deep flex items-center justify-center px-6">
         <div className="max-w-sm text-center">
           <p className="font-semibold text-ink">This page is for riders.</p>
-          <Link href="/dashboard" className="mt-3 inline-block text-sm font-semibold text-primary hover:text-primary-soft">
+          <p className="mt-2 text-sm text-ink/60 break-words">You&apos;re signed in as {user.email}.</p>
+          <button
+            type="button"
+            onClick={() => signOut()}
+            className="mt-6 w-full rounded-full bg-primary text-white font-semibold px-6 py-3 hover:bg-primary-soft transition-colors cursor-pointer"
+          >
+            Use a different account
+          </button>
+          <a href={`${SITE_ORIGIN}/dashboard`} className="mt-4 inline-block text-sm font-semibold text-primary hover:text-primary-soft">
             Go to your dashboard →
-          </Link>
+          </a>
         </div>
       </main>
     );
@@ -761,6 +814,11 @@ function RiderActive() {
             </p>
 
             <div className="mt-8 rounded-2xl bg-white border border-ink/10 p-6 space-y-5">
+              <Stop label="Pickup" place={stops.pickup} current={deliveryStatus === "assigned"} />
+              <Stop label="Drop-off" place={stops.dropoff} current={deliveryStatus !== "assigned"} />
+            </div>
+
+            <div className="mt-6 rounded-2xl bg-white border border-ink/10 p-6 space-y-5">
               <div className="rounded-xl bg-surface-deep px-4 py-3 flex items-center justify-between">
                 <span className="text-sm font-semibold text-ink/70">Delivery</span>
                 <span className="font-mono text-xs font-bold text-ink/50">{deliveryId.slice(0, 10)}</span>

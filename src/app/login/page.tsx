@@ -17,6 +17,7 @@ function LoginForm() {
   // /dashboard is a client screen — on the rider app, land on the rider's own home.
   const redirect = searchParams.get("redirect") || (isNative ? "/rider/active" : "/dashboard");
   const forAdmin = redirect.startsWith("/admin");
+  const forRider = redirect.startsWith("/rider/");
   const { signInWithGoogle, isFirebaseConfigured, loading, user } = useAuth();
 
   const [signingIn, setSigningIn] = useState(false);
@@ -31,8 +32,8 @@ function LoginForm() {
     try {
       setSigningIn(true);
       setError("");
-      // Native is the rider app; a new account created from here must not be a client.
-      await signInWithGoogle(isNative ? "rider" : "client");
+      // A new account created from the rider app or a rider screen must not be a client.
+      await signInWithGoogle(isNative || forRider ? "rider" : "client");
       router.push(redirect);
     } catch (err: unknown) {
       console.error("Google sign-in error:", err);
@@ -47,7 +48,7 @@ function LoginForm() {
     <div className="mx-auto max-w-md px-6 py-16">
       <p className="text-xs font-bold tracking-[0.25em] uppercase text-accent">Welcome</p>
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-primary">
-        {forAdmin ? "Sign in to Waka-Man admin" : "Sign in to Waka-Man"}
+        {forAdmin ? "Sign in to Waka-Man admin" : forRider ? "Sign in as a rider" : "Sign in to Waka-Man"}
       </h1>
 
       {!isFirebaseConfigured ? (
@@ -67,6 +68,8 @@ function LoginForm() {
           <p className="text-sm text-ink/70 text-center mb-6">
             {forAdmin
               ? "Sign in with the Google account that has admin access."
+              : forRider
+              ? "Sign in with the Google account you deliver with."
               : "Sign in with your Google account to book riders, manage packages, and track live deliveries."}
           </p>
 

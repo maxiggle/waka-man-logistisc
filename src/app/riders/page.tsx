@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "@/lib/firebase";
+import { DRIVER_ORIGIN } from "@/lib/business";
 
 type RiderRecord = {
   id: string;
@@ -91,7 +92,7 @@ export default function RidersPage() {
               Be among the pioneer riders building a verified performance record on Waka-Man Logistics.
             </p>
             <Link
-              href="/register?as=rider"
+              href={`${DRIVER_ORIGIN}/register?as=rider`}
               className="mt-6 inline-block rounded-full bg-accent text-ink font-semibold px-7 py-3 hover:bg-accent-soft transition-colors"
             >
               Apply as a pioneer rider
@@ -125,7 +126,7 @@ export default function RidersPage() {
           <h2 className="text-xl font-extrabold">Want your name on this list?</h2>
           <p className="mt-2 text-white/70 text-sm">Your record rides with you — start building it today.</p>
           <Link
-            href="/register?as=rider"
+            href={`${DRIVER_ORIGIN}/register?as=rider`}
             className="mt-5 inline-block rounded-full bg-accent text-ink font-semibold px-7 py-3 hover:bg-accent-soft transition-colors"
           >
             Apply as a rider

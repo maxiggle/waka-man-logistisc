@@ -4,7 +4,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // export — the native bridge still works, and the Vercel deploy is untouched.
 // For local dev set CAP_SERVER_URL to your LAN dev URL, e.g.
 //   CAP_SERVER_URL=http://192.168.1.20:3000 pnpm exec cap sync android
-const serverUrl = process.env.CAP_SERVER_URL ?? "https://www.wakaman.xyz";
+const serverUrl = process.env.CAP_SERVER_URL ?? "https://driver.wakaman.xyz";
 
 const config: CapacitorConfig = {
   appId: "com.wakaman.rider",

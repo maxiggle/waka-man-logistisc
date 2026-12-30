@@ -1,3 +1,13 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+# Read by pnpm 10 and later; package.json keeps a copy for older versions.
+overrides:
+  jose: 4.15.9
+# Install scripts stay off, as before. pnpm 11 and later ask for each one.
+allowBuilds:
+  '@firebase/util': false
+  esbuild: false
+  protobufjs: false
+  sharp: false
+  unrs-resolver: false

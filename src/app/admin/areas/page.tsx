@@ -213,7 +213,7 @@ export default function AdminAreasPage() {
                 id="area-name"
                 value={areaName}
                 onChange={(e) => setAreaName(e.target.value)}
-                placeholder="e.g. Port Harcourt"
+                placeholder="e.g. Yenagoa"
                 className="mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
               />
             </div>

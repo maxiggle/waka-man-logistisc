@@ -8,3 +8,7 @@ export function hasMapbox(): boolean {
 
 // Waka Man dark map style — keeps the tracking card's #1a1626 look.
 export const MAPBOX_STYLE = "mapbox://styles/mapbox/dark-v11";
+
+// Light streets style for placing a pin, where street names and buildings
+// need to be readable.
+export const MAPBOX_PICKER_STYLE = "mapbox://styles/mapbox/streets-v12";

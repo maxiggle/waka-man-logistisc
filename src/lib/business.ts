@@ -1,0 +1,18 @@
+// Company contact and bank details shown to customers. Edit them here only.
+
+export const BUSINESS_PHONE = { display: "0911 588 0937", href: "tel:+2349115880937" } as const;
+
+export const OFFICE_ADDRESS =
+  "Destiny Plaza, opposite Watgo Filling Station, Okutukutu, by the Express";
+
+/**
+ * Display only. A transfer here never marks a delivery as paid — only a
+ * verified Paystack payment does (src/server/payments.ts), and that is what
+ * creates the confirmation code. Don't offer it as a way to pay for a
+ * delivery booked in the app.
+ */
+export const BANK_ACCOUNT = {
+  name: "The Wakaman Logistics",
+  number: "5367202288",
+  bank: "Moniepoint",
+} as const;

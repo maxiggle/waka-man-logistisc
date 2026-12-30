@@ -8,6 +8,7 @@ import FeaturesCarousel from "@/components/FeaturesCarousel";
 import { useAuth } from "@/context/AuthContext";
 import { isReturningDevice } from "@/lib/session";
 import { homeRouteForRole } from "@/lib/roles";
+import { BANK_ACCOUNT, BUSINESS_PHONE, OFFICE_ADDRESS } from "@/lib/business";
 
 const features = [
   {
@@ -64,8 +65,8 @@ function LandingPage() {
 
   const handleQuickBook = (e: React.FormEvent) => {
     e.preventDefault();
-    const p = encodeURIComponent(pickup || "Victoria Island, Lagos");
-    const d = encodeURIComponent(dropoff || "Ikeja, Lagos");
+    const p = encodeURIComponent(pickup || "Tombia Roundabout, Yenagoa");
+    const d = encodeURIComponent(dropoff || "Federal Medical Centre, Yenagoa");
 
     if (user) {
       router.push(`/send?pickup=${p}&dropoff=${d}`);
@@ -187,7 +188,7 @@ function LandingPage() {
                         <input
                           id="quick-pickup"
                           type="text"
-                          placeholder="e.g. 14 Adeola Odeku St, VI"
+                          placeholder="e.g. Tombia Roundabout"
                           value={pickup}
                           onChange={(e) => setPickup(e.target.value)}
                           className="mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
@@ -201,7 +202,7 @@ function LandingPage() {
                         <input
                           id="quick-dropoff"
                           type="text"
-                          placeholder="e.g. 3 Allen Avenue, Ikeja"
+                          placeholder="e.g. Federal Medical Centre"
                           value={dropoff}
                           onChange={(e) => setDropoff(e.target.value)}
                           className="mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm text-ink focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
@@ -330,8 +331,8 @@ function LandingPage() {
 
       {/* Footer */}
       <footer className="bg-surface border-t border-ink/8">
-        <div className="mx-auto max-w-6xl px-6 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="sm:col-span-2">
+        <div className="mx-auto max-w-6xl px-6 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr_1.4fr]">
+          <div className="sm:col-span-2 lg:col-span-1">
             <span className="flex items-center gap-2.5 font-display text-lg font-extrabold text-primary">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/mark.png" alt="" className="h-8 w-auto" />
@@ -339,7 +340,7 @@ function LandingPage() {
             </span>
             <p className="mt-4 text-sm leading-relaxed text-ink/55 max-w-xs">
               Trusted riders, live-tracked deliveries, and transparent records —
-              across Lagos, on time, every time.
+              across Bayelsa, on time, every time.
             </p>
           </div>
           <nav aria-label="Platform">
@@ -379,6 +380,32 @@ function LandingPage() {
               ))}
             </ul>
           </nav>
+          <div>
+            <p className="text-xs font-bold tracking-[0.2em] uppercase text-ink/40">
+              Contact
+            </p>
+            <address className="mt-4 space-y-3 text-sm not-italic leading-relaxed text-ink/60">
+              <p>
+                <a href={BUSINESS_PHONE.href} className="hover:text-primary transition-colors">
+                  {BUSINESS_PHONE.display}
+                </a>
+              </p>
+              <p>{OFFICE_ADDRESS}</p>
+            </address>
+          </div>
+          <div>
+            <p className="text-xs font-bold tracking-[0.2em] uppercase text-ink/40">
+              Bank account
+            </p>
+            <div className="mt-4 space-y-1 text-sm leading-relaxed text-ink/60">
+              <p>{BANK_ACCOUNT.name}</p>
+              <p className="font-semibold text-ink tabular-nums select-all">{BANK_ACCOUNT.number}</p>
+              <p>{BANK_ACCOUNT.bank}</p>
+              <p className="pt-2 text-xs text-ink/45">
+                Booked in the app? Pay from your tracking page instead.
+              </p>
+            </div>
+          </div>
         </div>
         <div className="border-t border-ink/8">
           <div className="mx-auto max-w-6xl px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink/45">

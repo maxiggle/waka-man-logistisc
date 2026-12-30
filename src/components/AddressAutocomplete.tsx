@@ -29,16 +29,21 @@ export default function AddressAutocomplete({
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editedRef = useRef(false);
 
   // Populates the dropdown once on arrival when the field starts pre-filled
   // (e.g. from ?pickup=/?dropoff= query params) — the user still has to tap
   // a suggestion themselves, this only saves them retyping it from scratch.
+  //
+  // Waits for the service area, which loads after mount: searching without it
+  // skips the distance filter and offers places the app can't serve.
   useEffect(() => {
+    if (!serviceArea || editedRef.current) return;
     if (!isGeocodingConfigured() || value.trim().length < 3) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       setLoading(true);
-      suggestAddresses(value, proximity, serviceArea)
+      suggestAddresses(value, proximity ?? serviceArea, serviceArea)
         .then((results) => {
           if (!cancelled) setSuggestions(results);
         })
@@ -53,11 +58,13 @@ export default function AddressAutocomplete({
       cancelled = true;
       clearTimeout(timer);
     };
-    // Intentionally mount-only: subsequent typing is handled by handleChange's own debounce.
+    // Runs when the service area arrives, not on typing: that is handled by
+    // handleChange's own debounce.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [serviceArea]);
 
   const handleChange = (next: string) => {
+    editedRef.current = true;
     onQueryChange(next);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!isGeocodingConfigured() || next.trim().length < 3) {

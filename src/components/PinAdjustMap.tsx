@@ -144,12 +144,13 @@ export default function PinAdjustMap({
   // on the origin, not the position, so finishing a drag never moves the map.
   const pickupOrigin = pins.pickup?.origin;
   const dropoffOrigin = pins.dropoff?.origin;
-  useEffect(() => {
-    focusPin(pickupOrigin ? "pickup" : "dropoff");
-  }, [pickupOrigin]);
+  // Pickup runs last so it wins when the map opens with both already chosen.
   useEffect(() => {
     focusPin(dropoffOrigin ? "dropoff" : "pickup");
   }, [dropoffOrigin]);
+  useEffect(() => {
+    focusPin(pickupOrigin ? "pickup" : "dropoff");
+  }, [pickupOrigin]);
 
   if (!supported) {
     return (

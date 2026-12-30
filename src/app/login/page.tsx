@@ -16,6 +16,7 @@ function LoginForm() {
   }, []);
   // /dashboard is a client screen — on the rider app, land on the rider's own home.
   const redirect = searchParams.get("redirect") || (isNative ? "/rider/active" : "/dashboard");
+  const forAdmin = redirect.startsWith("/admin");
   const { signInWithGoogle, isFirebaseConfigured, loading, user } = useAuth();
 
   const [signingIn, setSigningIn] = useState(false);
@@ -45,7 +46,9 @@ function LoginForm() {
   return (
     <div className="mx-auto max-w-md px-6 py-16">
       <p className="text-xs font-bold tracking-[0.25em] uppercase text-accent">Welcome</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-primary">Sign in to Waka-Man</h1>
+      <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-primary">
+        {forAdmin ? "Sign in to Waka-Man admin" : "Sign in to Waka-Man"}
+      </h1>
 
       {!isFirebaseConfigured ? (
         <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
@@ -62,7 +65,9 @@ function LoginForm() {
       ) : (
         <div className="mt-8 rounded-2xl bg-white border border-ink/10 p-8 shadow-sm">
           <p className="text-sm text-ink/70 text-center mb-6">
-            Sign in with your Google account to book riders, manage packages, and track live deliveries.
+            {forAdmin
+              ? "Sign in with the Google account that has admin access."
+              : "Sign in with your Google account to book riders, manage packages, and track live deliveries."}
           </p>
 
           {error && (

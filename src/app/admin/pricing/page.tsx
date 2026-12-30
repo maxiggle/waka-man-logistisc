@@ -229,7 +229,7 @@ export default function AdminPricingPage() {
               <span className="block text-[9px] font-bold tracking-[0.3em] uppercase text-accent">Pricing</span>
             </span>
           </Link>
-          <Link href="/dashboard" className="text-sm font-semibold text-white/60 hover:text-white transition-colors">
+          <Link href="/admin" className="text-sm font-semibold text-white/60 hover:text-white transition-colors">
             ← Back to dashboard
           </Link>
         </nav>

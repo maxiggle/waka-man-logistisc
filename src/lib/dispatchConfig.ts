@@ -51,6 +51,13 @@ export const MAX_SEARCH_RADIUS_KM = 50;
  */
 export const MAX_GEOCODE_DISTANCE_FROM_AREA_KM = 40;
 
+/**
+ * How far a customer may drag a pin from the address they picked. The
+ * address text is still what the rider reads, so past this it would describe
+ * somewhere the pin isn't. Wide enough to cross a campus or estate.
+ */
+export const MAX_PIN_ADJUST_KM = 2;
+
 /** How long a rider has to accept before an offer lapses and the delivery returns to the pool. */
 export const OFFER_TTL_MS = 30_000;
 
@@ -205,7 +212,7 @@ export const RIDER_SEARCH_TIMEOUT_MS = 120_000;
  * collection, offline, permission error). Admin-managed areas override this —
  * see serviceAreas/{id} and src/lib/serviceAreas.ts.
  */
-export const FALLBACK_SERVICE_AREA = { name: "Port Harcourt", lat: 4.8156, lng: 7.0498 } as const;
+export const FALLBACK_SERVICE_AREA = { name: "Yenagoa", lat: 4.9318, lng: 6.2759 } as const;
 
 /**
  * Per-tier distance pricing, in kobo (1 naira = 100 kobo — Paystack's

@@ -21,6 +21,7 @@ import { matchNearestRider } from "@/lib/dispatch";
 import { cancelDelivery } from "@/lib/deliveryLifecycle";
 import { FALLBACK_SERVICE_AREA, RIDER_SEARCH_TIMEOUT_MS } from "@/lib/dispatchConfig";
 import { getDefaultServiceArea } from "@/lib/serviceAreas";
+import { BUSINESS_PHONE } from "@/lib/business";
 import type { RiderPosition } from "@/lib/native/rider-location";
 
 // mapbox-gl touches window at import — load it client-side only.
@@ -443,6 +444,12 @@ export default function LiveTracking({ delivery }: { delivery: DeliveryItem }) {
         <Link href="/track" className="text-center text-sm font-semibold text-ink/50 hover:text-primary transition-colors">
           Track another delivery
         </Link>
+        <p className="text-center text-sm text-ink/50">
+          Need help? Call{" "}
+          <a href={BUSINESS_PHONE.href} className="font-semibold text-primary hover:text-primary-soft transition-colors">
+            {BUSINESS_PHONE.display}
+          </a>
+        </p>
       </div>
     </div>
   );

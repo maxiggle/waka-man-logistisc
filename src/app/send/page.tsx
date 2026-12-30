@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { isFirebaseConfigured } from "@/lib/firebase";
@@ -14,6 +15,10 @@ import { currentPositionIfPermitted, getDefaultServiceArea } from "@/lib/service
 import { formatNaira } from "@/lib/money";
 import type { LatLng } from "@/lib/schemas";
 import AddressAutocomplete from "@/components/AddressAutocomplete";
+import type { AdjustablePin, PinKind } from "@/components/PinAdjustMap";
+
+// mapbox-gl touches window at import time.
+const PinAdjustMap = dynamic(() => import("@/components/PinAdjustMap"), { ssr: false });
 
 /** How long to let typing/tier-switching settle before spending a Directions call on it. */
 const QUOTE_DEBOUNCE_MS = 400;
@@ -65,6 +70,10 @@ function SendForm() {
   const [dropoff, setDropoff] = useState(searchParams.get("dropoff") || "");
   const [pickupResolved, setPickupResolved] = useState<AddressSuggestion | null>(null);
   const [dropoffResolved, setDropoffResolved] = useState<AddressSuggestion | null>(null);
+  // Where the customer dragged each pin, or null while it sits where the
+  // address resolved. Cleared whenever that address changes.
+  const [pickupPin, setPickupPin] = useState<LatLng | null>(null);
+  const [dropoffPin, setDropoffPin] = useState<LatLng | null>(null);
   const [vehicle, setVehicle] = useState<ServiceLevel>(
     vehicles.some((v) => v.key === "express") ? "express" : vehicles[0].key,
   );
@@ -121,7 +130,7 @@ function SendForm() {
   // Prices the trip once both addresses are resolved, debounced so retyping
   // an address or flipping between tiers doesn't spend a Directions call
   // per keystroke — Mapbox's Directions free tier is 100k/month
-  // (WM-101). Any change to pickup/dropoff/vehicle invalidates the quote
+  // (WM-101). Any change to pickup/dropoff/pin/vehicle invalidates the quote
   // immediately (there is no meaningful price for the old selection any
   // more) and the debounced fetch below produces a fresh one.
   // Both addresses picked from suggestions AND still matching what's typed —
@@ -133,6 +142,14 @@ function SendForm() {
     pickupResolved.address === pickup &&
     !!dropoffResolved &&
     dropoffResolved.address === dropoff;
+
+  const pins = useMemo<Record<PinKind, AdjustablePin | null>>(
+    () => ({
+      pickup: pickupResolved && { origin: pickupResolved, position: pickupPin ?? pickupResolved },
+      dropoff: dropoffResolved && { origin: dropoffResolved, position: dropoffPin ?? dropoffResolved },
+    }),
+    [pickupResolved, pickupPin, dropoffResolved, dropoffPin],
+  );
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Reset quote state when dependencies change
@@ -147,9 +164,11 @@ function SendForm() {
     let cancelled = false;
     setQuoting(true);
     const timer = setTimeout(() => {
+      const from = pickupPin ?? pickupResolved;
+      const to = dropoffPin ?? dropoffResolved;
       fetchQuote({
-        pickup: { address: pickupResolved.address, lat: pickupResolved.lat, lng: pickupResolved.lng },
-        dropoff: { address: dropoffResolved.address, lat: dropoffResolved.lat, lng: dropoffResolved.lng },
+        pickup: { address: pickupResolved.address, lat: from.lat, lng: from.lng },
+        dropoff: { address: dropoffResolved.address, lat: to.lat, lng: to.lng },
         vehicle,
       })
         .then((q) => {
@@ -167,7 +186,7 @@ function SendForm() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [user, pickup, dropoff, pickupResolved, dropoffResolved, vehicle, addressesReady]);
+  }, [user, pickup, dropoff, pickupResolved, dropoffResolved, pickupPin, dropoffPin, vehicle, addressesReady]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -277,10 +296,12 @@ function SendForm() {
           onQueryChange={(q) => {
             setPickup(q);
             setPickupResolved(null);
+            setPickupPin(null);
           }}
           onSelect={(s) => {
             setPickup(s.address);
             setPickupResolved(s);
+            setPickupPin(null);
           }}
           resolved={pickupResolved}
           proximity={biasPoint}
@@ -293,15 +314,26 @@ function SendForm() {
           onQueryChange={(q) => {
             setDropoff(q);
             setDropoffResolved(null);
+            setDropoffPin(null);
           }}
           onSelect={(s) => {
             setDropoff(s.address);
             setDropoffResolved(s);
+            setDropoffPin(null);
           }}
           resolved={dropoffResolved}
           proximity={biasPoint}
           serviceArea={serviceArea}
         />
+
+        {(pickupResolved || dropoffResolved) && isGeocodingConfigured() && (
+          <PinAdjustMap
+            pins={pins}
+            serviceArea={serviceArea}
+            onMove={(kind, position) => (kind === "pickup" ? setPickupPin(position) : setDropoffPin(position))}
+            onReset={(kind) => (kind === "pickup" ? setPickupPin(null) : setDropoffPin(null))}
+          />
+        )}
 
         {/* The tier picker only exists when there is a choice to make. With
             one bookable tier it was a radio group of one, presenting the

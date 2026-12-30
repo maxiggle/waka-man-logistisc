@@ -18,7 +18,14 @@ import AddressAutocomplete from "@/components/AddressAutocomplete";
 import type { AdjustablePin, PinKind } from "@/components/PinAdjustMap";
 
 // mapbox-gl touches window at import time.
-const PinAdjustMap = dynamic(() => import("@/components/PinAdjustMap"), { ssr: false });
+const PinAdjustMap = dynamic(() => import("@/components/PinAdjustMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-64 items-center justify-center rounded-xl border border-ink/15 bg-white text-sm text-ink/45">
+      Loading map…
+    </div>
+  ),
+});
 
 /** How long to let typing/tier-switching settle before spending a Directions call on it. */
 const QUOTE_DEBOUNCE_MS = 400;
@@ -74,6 +81,9 @@ function SendForm() {
   // address resolved. Cleared whenever that address changes.
   const [pickupPin, setPickupPin] = useState<LatLng | null>(null);
   const [dropoffPin, setDropoffPin] = useState<LatLng | null>(null);
+  // The map stays closed until asked for: most addresses resolve to the
+  // right place, and those customers shouldn't have to scroll past it.
+  const [mapOpen, setMapOpen] = useState(false);
   const [vehicle, setVehicle] = useState<ServiceLevel>(
     vehicles.some((v) => v.key === "express") ? "express" : vehicles[0].key,
   );
@@ -326,14 +336,40 @@ function SendForm() {
           serviceArea={serviceArea}
         />
 
-        {(pickupResolved || dropoffResolved) && isGeocodingConfigured() && (
-          <PinAdjustMap
-            pins={pins}
-            serviceArea={serviceArea}
-            onMove={(kind, position) => (kind === "pickup" ? setPickupPin(position) : setDropoffPin(position))}
-            onReset={(kind) => (kind === "pickup" ? setPickupPin(null) : setDropoffPin(null))}
-          />
-        )}
+        {(pickupResolved || dropoffResolved) &&
+          isGeocodingConfigured() &&
+          (mapOpen ? (
+            <PinAdjustMap
+              pins={pins}
+              serviceArea={serviceArea}
+              onMove={(kind, position) => (kind === "pickup" ? setPickupPin(position) : setDropoffPin(position))}
+              onReset={(kind) => (kind === "pickup" ? setPickupPin(null) : setDropoffPin(null))}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMapOpen(true)}
+              className="flex w-full items-center gap-3 rounded-xl border border-ink/15 bg-white px-4 py-3.5 text-left transition-colors cursor-pointer hover:border-primary/40"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5 shrink-0 text-accent"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span className="text-sm">
+                <span className="block text-ink/60">Didn&apos;t find the right location?</span>
+                <span className="block font-semibold text-primary">Click here to find the exact place</span>
+              </span>
+            </button>
+          ))}
 
         {/* The tier picker only exists when there is a choice to make. With
             one bookable tier it was a radio group of one, presenting the

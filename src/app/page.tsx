@@ -8,7 +8,7 @@ import FeaturesCarousel from "@/components/FeaturesCarousel";
 import { useAuth } from "@/context/AuthContext";
 import { isReturningDevice } from "@/lib/session";
 import { homeRouteForRole } from "@/lib/roles";
-import { BANK_ACCOUNT, BUSINESS_PHONE, OFFICE_ADDRESS } from "@/lib/business";
+import { BANK_ACCOUNT, BUSINESS_PHONE, DRIVER_ORIGIN, OFFICE_ADDRESS, isDriverAddress } from "@/lib/business";
 
 const features = [
   {
@@ -317,7 +317,7 @@ function LandingPage() {
                 </p>
                 <div className="mt-9 flex flex-wrap items-center gap-4">
                   <Link
-                    href="/register?as=rider"
+                    href={`${DRIVER_ORIGIN}/register?as=rider`}
                     className="rounded-full bg-accent text-ink font-semibold px-8 py-4 hover:bg-accent-soft transition-colors cursor-pointer"
                   >
                     Apply as a rider
@@ -351,7 +351,7 @@ function LandingPage() {
               {[
                 ["Track a delivery", "/track"],
                 ["Send a package", "/send"],
-                ["Become a rider", "/register?as=rider"],
+                ["Become a rider", `${DRIVER_ORIGIN}/register?as=rider`],
                 ["Sign in", "/login"],
               ].map(([label, href]) => (
                 <li key={href}>
@@ -440,15 +440,25 @@ export default function Home() {
   const { user, userProfile, loading } = useAuth();
   const [isNative, setIsNative] = useState<boolean | null>(null);
   const [returning, setReturning] = useState<boolean | null>(null);
+  const [onDriverAddress, setOnDriverAddress] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Capacitor.isNativePlatform() is synchronous and client-only
     setIsNative(Capacitor.isNativePlatform());
     setReturning(isReturningDevice());
+    setOnDriverAddress(isDriverAddress(window.location.hostname));
   }, []);
 
   useEffect(() => {
     if (isNative === null || returning === null || loading) return;
+
+    // The driver address is for riders in a browser as much as in the app, and
+    // has no other home to offer: /rider/active explains itself to an account
+    // that isn't a rider's.
+    if (onDriverAddress) {
+      router.replace(user ? "/rider/active" : "/register?as=rider");
+      return;
+    }
 
     // Native is the rider app, not a marketing surface — the landing page must
     // never appear there. Signed-in users go to their own home; everyone else
@@ -466,12 +476,12 @@ export default function Home() {
     // Web: first-time devices keep the landing page; returning devices skip it.
     if (!returning) return;
     router.replace(user ? homeRouteForRole(userProfile?.role) : "/login");
-  }, [isNative, returning, loading, user, userProfile, router]);
+  }, [isNative, returning, onDriverAddress, loading, user, userProfile, router]);
 
   // Still resolving device/session state — show the splash rather than flashing
   // the landing page at someone who is about to be redirected away from it.
   if (isNative === null || returning === null) return <Splash />;
-  if (isNative) return <Splash />;
+  if (isNative || onDriverAddress) return <Splash />;
   if (!returning) return <LandingPage />;
   return <Splash />;
 }
